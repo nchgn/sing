@@ -1,0 +1,5 @@
+SPOTIFY_CLIENT_ID =
+SING_BUNDLE_ID = com.example.sing
+DEVELOPMENT_TEAM =
+// Local values override the shared defaults.
+#include? "Local.xcconfig"
