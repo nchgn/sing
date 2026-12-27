@@ -84,10 +84,20 @@ struct ContentView: View {
         VStack(spacing: 28) {
             Spacer(minLength: 16)
             VStack(spacing: 16) {
-                Image(systemName: "music.mic")
-                    .font(.system(size: 56, weight: .light))
-                    .foregroundStyle(.mint)
-                    .accessibilityHidden(true)
+                VStack(spacing: 12) {
+                    Capsule()
+                        .fill(.mint.opacity(0.3))
+                        .frame(width: 108, height: 22)
+                        .overlay(alignment: .leading) {
+                            Capsule()
+                                .fill(.mint)
+                                .frame(width: 68, height: 22)
+                        }
+                    Capsule()
+                        .fill(.mint.opacity(0.3))
+                        .frame(width: 68, height: 22)
+                }
+                .accessibilityHidden(true)
                 Text("Your music, karaoke style")
                     .font(.system(.largeTitle, design: .rounded, weight: .bold))
                     .accessibilityAddTraits(.isHeader)
