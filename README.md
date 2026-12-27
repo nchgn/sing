@@ -12,10 +12,6 @@ SwiftUI, iOS 26 or later. No third-party dependencies, no backend, no push notif
 > [!WARNING]
 > Set up Sing while parked. Don't read lyrics while driving.
 
-## Status
-
-This is a personal project. The app builds, and login and lyric lookup work on a real iPhone. CarPlay and long sessions with the iPhone locked have not been fully tested yet.
-
 ## Requirements
 
 - An iPhone with iOS 26 or later
@@ -67,7 +63,7 @@ This is a personal project. The app builds, and login and lyric lookup work on a
 
 ## CarPlay widget
 
-Add **Lyrics** in **Settings → General → CarPlay → your car → Widgets → Add Widgets**. The same small widget is available on the Home Screen. Open Sing and tap **Start** first; it needs Sing started to sync Spotify playback. iOS controls widget refreshes, so lyric changes may arrive late. The widget is not yet tested in a car.
+Add **Lyrics** in **Settings → General → CarPlay → your car → Widgets → Add Widgets**. The same small widget is available on the Home Screen. Open Sing and tap **Start** first; it needs Sing started to sync Spotify playback. iOS controls widget refreshes, so lyric changes may arrive late.
 
 ## Limitations
 
