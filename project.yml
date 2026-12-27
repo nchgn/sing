@@ -22,11 +22,18 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(SING_BUNDLE_ID)
+    entitlements:
+      path: Config/App.entitlements
+      properties:
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)$(SING_BUNDLE_ID)
+          - $(AppIdentifierPrefix)$(SING_BUNDLE_ID).shared
     info:
       path: Config/App-Info.plist
       properties:
         CFBundleDisplayName: Sing
         SpotifyClientID: $(SPOTIFY_CLIENT_ID)
+        SharedKeychainGroup: $(AppIdentifierPrefix)$(SING_BUNDLE_ID).shared
         CFBundleURLTypes:
           - CFBundleURLName: Spotify Login
             CFBundleURLSchemes:
@@ -51,9 +58,15 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: $(SING_BUNDLE_ID).widget
         SKIP_INSTALL: YES
         APPLICATION_EXTENSION_API_ONLY: YES
+    entitlements:
+      path: Config/Widget.entitlements
+      properties:
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)$(SING_BUNDLE_ID).shared
     info:
       path: Config/Widget-Info.plist
       properties:
         CFBundleDisplayName: Sing
+        SharedKeychainGroup: $(AppIdentifierPrefix)$(SING_BUNDLE_ID).shared
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension

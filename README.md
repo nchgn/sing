@@ -1,6 +1,6 @@
 # Sing
 
-Synced, karaoke-style lyrics for whatever is playing on your Spotify. Sing shows them in the app and in a Live Activity on the Lock Screen, in the Dynamic Island, and on the CarPlay Dashboard.
+Synced, karaoke-style lyrics for whatever is playing on your Spotify. Sing shows them in the app, in a Live Activity on the Lock Screen, in the Dynamic Island, and on the CarPlay Dashboard, plus a small widget for the Home Screen and CarPlay widget stacks.
 
 <p>
   <img src="docs/lyrics.png" width="260" alt="Sing showing the current lyric line with the next one dimmed below">
@@ -63,7 +63,11 @@ This is a personal project. The app builds, and login and lyric lookup work on a
 - **Playback:** Sing asks the Spotify Web API what is playing every 5 seconds (15 when paused) and calculates the position in between.
 - **Lyrics:** they come from [LRCLIB](https://lrclib.net), which has timing per line, not per word. The highlight inside each line is an estimate.
 - **Background:** Sing plays silent audio mixed with Spotify so that iOS keeps it running.
-- **CarPlay:** iOS shows the Live Activity in its small size. Sing doesn't use the CarPlay framework or its entitlement, so it has no CarPlay icon or full-screen view.
+- **CarPlay:** iOS shows the small Live Activity and supports the Lyrics widget in widget stacks. Sing doesn't use the CarPlay framework or its entitlement, so it has no CarPlay app icon or full-screen view.
+
+## CarPlay widget
+
+Add **Lyrics** in **Settings → General → CarPlay → your car → Widgets → Add Widgets**. The same small widget is available on the Home Screen. Open Sing and tap **Start** first; it needs Sing started to sync Spotify playback. iOS controls widget refreshes, so lyric changes may arrive late. The widget is not yet tested in a car.
 
 ## Limitations
 
@@ -75,11 +79,11 @@ This is a personal project. The app builds, and login and lyric lookup work on a
 
 ## Privacy
 
-Sing has no server and no analytics. The Spotify refresh token is stored in the iPhone Keychain. LRCLIB receives the title, first artist, album, and duration of each song.
+Sing has no server and no analytics. The Spotify refresh token stays in the app's private Keychain group. A separate shared Keychain item holds the current song, lyrics, and playback clock for the widget. No App Groups or push are used. LRCLIB receives the title, first artist, album, and duration of each song.
 
 ## Checks
 
-The lyric parser and playback clock have a small self-check that runs on the Mac:
+The lyric parser, playback clock, and widget timeline have a small self-check that runs on the Mac:
 
 ```sh
 swiftc Shared/Lyrics.swift Checks/main.swift -o /tmp/sing-checks && /tmp/sing-checks

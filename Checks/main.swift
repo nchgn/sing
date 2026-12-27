@@ -47,4 +47,44 @@ check(delayed?.start == sample.addingTimeInterval(-0.25) &&
 check(paused.lyrics(lines, at: sample, delay: 0)?.wake == nil, "no wake while paused")
 let advanced = clock.lyrics(lines, at: sample.addingTimeInterval(2.5), delay: -1)
 check(advanced?.end == sample.addingTimeInterval(2) && advanced?.wake == nil, "no wake past last line")
+let snapshot = LyricsSnapshot(title: "Test song", artist: "Test artist", lines: lines,
+                              clock: clock, delay: 0)
+let timeline = snapshot.entries(from: sample)
+check(timeline.count == 5 && timeline[0].date == sample &&
+      timeline[0].current == "Chorus" && timeline[0].next == "Chorus" &&
+      timeline[0].start == sample.addingTimeInterval(-0.75) &&
+      timeline[0].end == sample.addingTimeInterval(0.25), "snapshot from mid-song")
+check(timeline.map(\.date) == [0, 0.25, 1, 1.875, 3].map { sample.addingTimeInterval($0) },
+      "exact later line dates and song end")
+check(timeline[2].current == "" && timeline[2].next == "Chorus" &&
+      timeline.last?.finished == true, "instrumental and finished entries")
+let shifted = LyricsSnapshot(title: "Test song", artist: "Test artist", lines: lines,
+                             clock: clock, delay: 0.5).entries(from: sample)
+check(shifted.map(\.date) == [0, 0.75, 1.5, 2.375, 3].map { sample.addingTimeInterval($0) } &&
+      shifted[0].start == sample.addingTimeInterval(-0.25), "snapshot delay shift")
+let frozen = LyricsSnapshot(title: "Test song", artist: "Test artist", lines: lines,
+                            clock: paused, delay: 0).entries(from: sample.addingTimeInterval(20))
+check(frozen.count == 1 && frozen[0].date == sample.addingTimeInterval(20) &&
+      frozen[0].current == "Chorus" && !frozen[0].isPlaying && !frozen[0].finished,
+      "paused snapshot has one current entry")
+let empty = LyricsSnapshot(title: "Test song", artist: "Test artist", lines: [],
+                           clock: clock, delay: 0).entries(from: sample)
+check(empty.count == 2 && empty[0].current.isEmpty && empty[0].next.isEmpty &&
+      empty[0].start == nil && empty[0].end == nil && empty[1].finished,
+      "no lyrics still schedules song end")
+let ended = snapshot.entries(from: sample.addingTimeInterval(4))
+check(ended.count == 1 && ended[0].finished && !ended[0].isPlaying &&
+      ended[0].date == sample.addingTimeInterval(4), "ended song has one finished entry")
+let duplicates = LyricsSnapshot(title: "Test song", artist: "Test artist",
+    lines: [LyricLine(time: 2, text: "A"), LyricLine(time: 3, text: "B"),
+            LyricLine(time: 3, text: "C"), LyricLine(time: 5, text: "Outside")],
+    clock: clock, delay: 0).entries(from: sample)
+for entries in [timeline, shifted, duplicates] {
+    check(zip(entries, entries.dropFirst()).allSatisfy { $0.date < $1.date },
+          "snapshot dates strictly increasing, including duplicate timestamps")
+}
+check(duplicates.count == 3 && duplicates[1].current == "C", "duplicate boundary uses lookup")
+let encoded = try JSONEncoder().encode(snapshot)
+check(try JSONDecoder().decode(LyricsSnapshot.self, from: encoded) == snapshot,
+      "snapshot JSON round trip")
 print("Sing checks passed")

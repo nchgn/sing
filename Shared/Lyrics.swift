@@ -1,6 +1,6 @@
 import Foundation
 
-struct LyricLine: Equatable {
+struct LyricLine: Codable, Equatable {
     let time: TimeInterval
     let text: String
 }
@@ -59,7 +59,7 @@ enum Lyrics {
     }
 }
 
-struct PlaybackClock: Equatable {
+struct PlaybackClock: Codable, Equatable {
     let progress: TimeInterval
     let sampledAt: Date
     let isPlaying: Bool
@@ -83,5 +83,53 @@ struct PlaybackClock: Equatable {
         // Advancing the last line must not reschedule its already elapsed end.
         let wake = isPlaying && line.end < duration && line.end + delay < duration
         return (line.current, line.next, start, end, wake ? end : nil)
+    }
+}
+
+struct LyricsSnapshot: Codable, Equatable {
+    static let widgetKind = "LyricsWidget"
+
+    let title: String
+    let artist: String
+    let lines: [LyricLine]
+    let clock: PlaybackClock
+    let delay: TimeInterval
+
+    struct Entry {
+        let date: Date
+        let current: String
+        let next: String
+        let start: Date?
+        let end: Date?
+        let isPlaying: Bool
+        let finished: Bool
+    }
+
+    func entries(from now: Date) -> [Entry] {
+        func finished(at date: Date) -> Entry {
+            Entry(date: date, current: "", next: "", start: nil, end: nil,
+                  isPlaying: false, finished: true)
+        }
+        func entry(at date: Date, position: TimeInterval) -> Entry {
+            let line = Lyrics.lookup(lines, at: position, duration: clock.duration)
+            return Entry(date: date, current: line?.current ?? "", next: line?.next ?? "",
+                         start: line.map { clock.date(at: $0.start + delay) },
+                         end: line.map { clock.date(at: $0.end + delay) },
+                         isPlaying: clock.isPlaying, finished: false)
+        }
+
+        guard clock.position(at: now) < clock.duration else { return [finished(at: now)] }
+        var result = [entry(at: now, position: clock.position(at: now) - delay)]
+        guard clock.isPlaying else { return result }
+        let end = clock.date(at: clock.duration)
+        var previous = now
+        for line in lines where line.time < clock.duration {
+            let date = clock.date(at: line.time + delay)
+            guard date > previous, date < end else { continue }
+            result.append(entry(at: date, position: line.time))
+            previous = date
+        }
+        result.append(finished(at: end))
+        return result
     }
 }

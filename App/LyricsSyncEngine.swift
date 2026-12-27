@@ -1,6 +1,7 @@
 import Combine
 import ActivityKit
 import Foundation
+import WidgetKit
 
 @MainActor
 final class LyricsSyncEngine: ObservableObject {
@@ -31,6 +32,8 @@ final class LyricsSyncEngine: ObservableObject {
     private var lineTask: Task<Void, Never>?
     private var updateTask: Task<Void, Never>?
     private var cache: [String: [LyricLine]] = [:]
+    private var lastPublished: LyricsSnapshot?
+    private var snapshotCleared = false
 
     init() {
         for orphan in Activity<KaraokeAttributes>.activities {
@@ -57,7 +60,7 @@ final class LyricsSyncEngine: ObservableObject {
     func start() {
         guard case .stopped = state else { return }
         guard ActivityAuthorizationInfo().areActivitiesEnabled else {
-            state = .stopped("Enable Live Activities for Sing in Settings.")
+            stop("Enable Live Activities for Sing in Settings.")
             return
         }
         do {
@@ -66,6 +69,7 @@ final class LyricsSyncEngine: ObservableObject {
             let live = try Activity.request(attributes: KaraokeAttributes(), content: initial)
             activity = live
             state = .idle
+            render()
             monitor = Task {
                 for await update in live.activityStateUpdates {
                     guard !Task.isCancelled, activity?.id == live.id else { return }
@@ -95,6 +99,7 @@ final class LyricsSyncEngine: ObservableObject {
         activity = nil
         state = .stopped(message)
         content = Content()
+        clearSnapshot()
     }
 
     private func poll() async {
@@ -176,6 +181,21 @@ final class LyricsSyncEngine: ObservableObject {
 
     private func render() {
         lineTask?.cancel()
+        if case .track(let track) = state {
+            let snapshot = LyricsSnapshot(title: track.name, artist: track.artist,
+                                          lines: cache[track.id] ?? [], clock: track.clock,
+                                          delay: Double(delay) / 10)
+            if snapshot != lastPublished {
+                lastPublished = nil
+                snapshotCleared = false
+                if SnapshotStore.save(snapshot) {
+                    lastPublished = snapshot
+                    WidgetCenter.shared.reloadTimelines(ofKind: LyricsSnapshot.widgetKind)
+                }
+            }
+        } else {
+            clearSnapshot()
+        }
         guard let activity else { return }
         var next = Content()
         var stale = Date().addingTimeInterval(8 * 3600)
@@ -205,5 +225,13 @@ final class LyricsSyncEngine: ObservableObject {
             guard self.activity?.id == activity.id, content == next else { return }
             await activity.update(ActivityContent(state: next, staleDate: stale))
         }
+    }
+
+    private func clearSnapshot() {
+        guard !snapshotCleared else { return }
+        SnapshotStore.clear()
+        lastPublished = nil
+        snapshotCleared = true
+        WidgetCenter.shared.reloadTimelines(ofKind: LyricsSnapshot.widgetKind)
     }
 }
