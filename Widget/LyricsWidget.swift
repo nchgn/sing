@@ -108,7 +108,7 @@ private struct LyricsWidgetView: View {
                     .tint(fullColor ? .mint : .primary)
             }
         }
-        .font(.system(size: 24, weight: .bold, design: .rounded))
+        .font(.system(size: 20, weight: .bold, design: .rounded))
         .lineLimit(4)
         .minimumScaleFactor(0.6)
         .multilineTextAlignment(.center)
