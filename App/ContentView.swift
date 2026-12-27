@@ -49,26 +49,20 @@ struct ContentView: View {
             .scrollBounceBehavior(.basedOnSize)
         }
         .background {
-            Color(red: 0.025, green: 0.035, blue: 0.04)
-                .overlay {
-                    RadialGradient(
-                        colors: [Color(red: 0.025, green: 0.22, blue: 0.20), .clear],
-                        center: .top, startRadius: 0, endRadius: 560
-                    )
-                }
+            Color.black
                 .ignoresSafeArea()
         }
-        .tint(.mint)
+        .foregroundStyle(.white)
+        .tint(.white)
         .preferredColorScheme(.dark)
     }
 
     private func playbackStatus(_ track: SpotifyTrack) -> some View {
         Text(track.clock.isPlaying ? "Playing" : "Paused")
             .font(.caption.weight(.medium))
-            .foregroundStyle(.mint)
+            .foregroundStyle(.white.opacity(0.65))
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(.mint.opacity(0.10), in: Capsule())
             .fixedSize()
     }
 
@@ -78,23 +72,23 @@ struct ContentView: View {
             VStack(spacing: 16) {
                 VStack(spacing: 12) {
                     Capsule()
-                        .fill(.mint.opacity(0.3))
+                        .fill(.white.opacity(0.27))
                         .frame(width: 108, height: 22)
                         .overlay(alignment: .leading) {
                             Capsule()
-                                .fill(.mint)
+                                .fill(.white)
                                 .frame(width: 68, height: 22)
                         }
                     Capsule()
-                        .fill(.mint.opacity(0.3))
+                        .fill(.white.opacity(0.27))
                         .frame(width: 68, height: 22)
                 }
                 .accessibilityHidden(true)
                 Text("Your music, karaoke style")
-                    .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                    .font(.system(.largeTitle, weight: .bold))
                     .accessibilityAddTraits(.isHeader)
                 Text("Connect Spotify to see live lyrics.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.white.opacity(0.65))
             }
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
@@ -102,15 +96,18 @@ struct ContentView: View {
             VStack(spacing: 16) {
                 Button(action: auth.login) {
                     Text("Log in with Spotify")
+                        .foregroundStyle(.black.opacity(SpotifyConfiguration.isValid(clientID.trimmingCharacters(in: .whitespacesAndNewlines)) ? 1 : 0.6))
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 8)
+                        .background(.white, in: Capsule())
                 }
-                .buttonStyle(.borderedProminent)
-                .foregroundStyle(SpotifyConfiguration.isValid(clientID.trimmingCharacters(in: .whitespacesAndNewlines)) ? Color.black : Color.secondary)
+                .buttonStyle(.plain)
                 .disabled(!SpotifyConfiguration.isValid(clientID.trimmingCharacters(in: .whitespacesAndNewlines)))
                 if !message.isEmpty {
-                    Text(message)
-                        .foregroundStyle(Color(red: 1, green: 0.70, blue: 0.65))
+                    Label(message, systemImage: "exclamationmark.circle")
+                        .foregroundStyle(.white)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -124,7 +121,7 @@ struct ContentView: View {
                         .frame(minHeight: 44)
                     Text("Copy the Client ID from your Spotify dashboard. Never enter your Client Secret.")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.white.opacity(0.65))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, 12)
@@ -144,7 +141,7 @@ struct ContentView: View {
                     .fill(.white.opacity(0.08))
                     .overlay {
                         Image(systemName: "music.note")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.white.opacity(0.65))
                     }
             }
             .frame(width: 64, height: 64)
@@ -152,10 +149,10 @@ struct ContentView: View {
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 6) {
                 Text(track.name)
-                    .font(.system(.headline, design: .rounded))
+                    .font(.system(.headline))
                     .lineLimit(2)
                 Text(track.artist)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.white.opacity(0.65))
                 if dynamicTypeSize.isAccessibilitySize {
                     playbackStatus(track)
                 }
@@ -172,11 +169,11 @@ struct ContentView: View {
         VStack(spacing: 20) {
             Image(systemName: "music.note")
                 .font(.system(size: 40, weight: .light))
-                .foregroundStyle(.mint)
+                .foregroundStyle(.white)
                 .accessibilityHidden(true)
             Text(engine.statusMessage)
-                .font(.system(.title3, design: .rounded))
-                .foregroundStyle(.secondary)
+                .font(.system(.title3))
+                .foregroundStyle(.white.opacity(0.65))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -195,7 +192,7 @@ struct ContentView: View {
                 .font(.headline)
             Text(delayValue)
                 .monospacedDigit()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.white.opacity(0.65))
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -229,7 +226,7 @@ struct ContentView: View {
             Text(delayValue)
                 .font(.body)
                 .monospacedDigit()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.white.opacity(0.65))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityLabel("Lyrics delay")
                 .accessibilityValue(delayValue)
@@ -251,7 +248,6 @@ struct ContentView: View {
             Button { engine.stop() } label: {
                 Image(systemName: "stop.fill")
                     .frame(width: 44, height: 44)
-                    .background(.white.opacity(0.08), in: Circle())
                     .contentShape(Circle())
             }
             .accessibilityLabel("Stop")
@@ -261,7 +257,6 @@ struct ContentView: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
         .frame(minHeight: 52)
-        .glassEffect(.regular, in: Capsule())
     }
 
     private var controls: some View {
@@ -279,15 +274,18 @@ struct ContentView: View {
             }
             Text("If the sound arrives late, increase the delay.")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.white.opacity(0.65))
                 .fixedSize(horizontal: false, vertical: true)
             if case .stopped = engine.state {
                 Button { engine.start() } label: {
                     Text("Start")
+                        .foregroundStyle(.black)
                         .frame(maxWidth: .infinity, minHeight: 44)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 8)
+                        .background(.white, in: Capsule())
                 }
-                .buttonStyle(.borderedProminent)
-                .foregroundStyle(Color.black)
+                .buttonStyle(.plain)
             } else {
                 Button { engine.stop() } label: {
                     Text("Stop")
@@ -297,6 +295,5 @@ struct ContentView: View {
             }
         }
         .padding(20)
-        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 28))
     }
 }

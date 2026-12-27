@@ -8,7 +8,7 @@ struct LyricsLiveActivity: Widget {
             LockScreenView(state: context.state)
                 .padding()
                 .activityBackgroundTint(.black)
-                .activitySystemActionForegroundColor(.mint)
+                .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.center) {
@@ -16,14 +16,15 @@ struct LyricsLiveActivity: Widget {
                 }
             } compactLeading: {
                 Image(systemName: context.state.isPlaying ? "music.note" : "pause.fill")
-                    .foregroundStyle(.mint)
+                    .foregroundStyle(.white)
             } compactTrailing: {
                 Text(context.state.title)
                     .font(.caption2)
+                    .foregroundStyle(.white)
                     .lineLimit(1)
             } minimal: {
                 Image(systemName: context.state.isPlaying ? "music.note" : "pause.fill")
-                    .foregroundStyle(.mint)
+                    .foregroundStyle(.white)
             }
         }
         .supplementalActivityFamilies([.small])
@@ -39,34 +40,46 @@ private struct LockScreenView: View {
             if !state.title.isEmpty && (family != .small || state.lineStart == nil) {
                 Text("\(state.title) · \(state.artist)")
                     .font(.caption.bold())
-                    .foregroundStyle(.mint)
+                    .foregroundStyle(.white.opacity(0.65))
                     .lineLimit(2)
             }
-            HStack(spacing: 6) {
-                if !state.isPlaying {
-                    Image(systemName: "pause.fill")
-                        .foregroundStyle(.mint)
+            ViewThatFits(in: .vertical) {
+                VStack(alignment: .leading, spacing: 4) {
+                    currentLine
+                    if !state.nextLine.isEmpty {
+                        Text(state.nextLine)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(.white.opacity(0.7))
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.9)
+                    }
                 }
-                Text(state.displayLine)
-                    .font(family == .small ? .title2.bold() : .headline.bold())
-                    .lineLimit(3)
-                    .minimumScaleFactor(0.55)
+                .fixedSize(horizontal: false, vertical: true)
+                currentLine
+                    .fixedSize(horizontal: false, vertical: true)
+                currentLine
             }
             .layoutPriority(1)
-            if !state.nextLine.isEmpty {
-                Text(state.nextLine)
-                    .font(.subheadline)
-                    .foregroundStyle(.white.opacity(0.65))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-            }
             if state.isPlaying, let start = state.lineStart, let end = state.lineEnd, start < end {
                 ProgressView(timerInterval: start...end, countsDown: false)
                     .labelsHidden()
-                    .tint(.mint)
+                    .tint(.white)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(.white)
+    }
+
+    private var currentLine: some View {
+        HStack(spacing: 6) {
+            if !state.isPlaying {
+                Image(systemName: "pause.fill")
+                    .foregroundStyle(.white)
+            }
+            Text(state.displayLine)
+                .font(family == .small ? .title2.weight(.semibold) : .headline.weight(.semibold))
+                .lineLimit(5)
+                .minimumScaleFactor(0.75)
+        }
     }
 }

@@ -67,7 +67,7 @@ struct KaraokeLyrics: View {
                             ScaledLyricLayout(scale: scale) {
                                 Text(text)
                                     .font(.system(size: lyricSize * min(1, max(0.6, 60 / Double(max(1, text.count)))),
-                                                  weight: .bold, design: .rounded))
+                                                  weight: .bold))
                                     .foregroundStyle(.white)
                                     .textRenderer(LyricRenderer(progress: current ? progress : 0,
                                         enabled: Self.isLyric(text) && (!current || hasLyrics)))
@@ -92,7 +92,7 @@ struct KaraokeLyrics: View {
             if statusMessage != "Playing", statusMessage != "Paused" {
                 Text(statusMessage)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.white.opacity(0.65))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -196,7 +196,7 @@ private struct LyricRenderer: TextRenderer {
             let fill = min(1, max(0, (front - Double(index)) / edge))
             let smooth = fill * fill * (3 - 2 * fill)
             var glyphContext = context
-            glyphContext.opacity *= enabled ? 0.35 + 0.65 * smooth : 1
+            glyphContext.opacity *= enabled ? 0.38 + 0.62 * smooth : 1
             glyphContext.draw(slice)
         }
     }

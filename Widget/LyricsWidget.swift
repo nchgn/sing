@@ -69,7 +69,7 @@ private struct LyricsWidgetView: View {
     }
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 0) {
             Spacer(minLength: 0)
             if let snapshot = entry.snapshot, let line = entry.line {
                 if line.finished {
@@ -87,13 +87,36 @@ private struct LyricsWidgetView: View {
                             .foregroundStyle(secondaryStyle)
                             .lineLimit(2)
                     } else {
-                        Text(line.current.isEmpty ? "♪" : line.current)
-                            .layoutPriority(1)
-                        if !line.next.isEmpty {
-                            Text(line.next)
-                                .font(.system(size: 13))
-                                .foregroundStyle(secondaryStyle)
-                                .lineLimit(2)
+                        ViewThatFits(in: .vertical) {
+                            VStack(spacing: 6) {
+                                currentLine(line.current)
+                                if !line.next.isEmpty {
+                                    Text(line.next)
+                                        .font(.system(size: 15, weight: .medium))
+                                        .foregroundStyle(fullColor
+                                            ? AnyShapeStyle(Color.white.opacity(0.7))
+                                            : AnyShapeStyle(.secondary))
+                                        .lineLimit(2)
+                                        .minimumScaleFactor(0.9)
+                                }
+                            }
+                            .fixedSize(horizontal: false, vertical: true)
+                            VStack(spacing: 4) {
+                                currentLine(line.current)
+                                if !line.next.isEmpty {
+                                    Text(line.next)
+                                        .font(.system(size: 13, weight: .medium))
+                                        .foregroundStyle(fullColor
+                                            ? AnyShapeStyle(Color.white.opacity(0.7))
+                                            : AnyShapeStyle(.secondary))
+                                        .lineLimit(2)
+                                        .minimumScaleFactor(0.9)
+                                }
+                            }
+                            .fixedSize(horizontal: false, vertical: true)
+                            currentLine(line.current)
+                                .fixedSize(horizontal: false, vertical: true)
+                            currentLine(line.current)
                         }
                     }
                 }
@@ -105,18 +128,24 @@ private struct LyricsWidgetView: View {
                let start = line.start, let end = line.end, start < end {
                 ProgressView(timerInterval: start...end, countsDown: false)
                     .labelsHidden()
-                    .tint(fullColor ? .mint : .primary)
+                    .tint(fullColor ? .white : .primary)
             }
         }
-        .font(.system(size: 20, weight: .bold, design: .rounded))
-        .lineLimit(4)
-        .minimumScaleFactor(0.6)
+        .font(.system(size: 20, weight: .semibold))
+        .lineLimit(5)
+        .minimumScaleFactor(0.75)
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .foregroundStyle(fullColor ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
         .containerBackground(for: .widget) {
-            LinearGradient(colors: [Color(red: 0.02, green: 0.22, blue: 0.22), .black],
-                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            Color.black
         }
+    }
+
+    private func currentLine(_ text: String) -> some View {
+        Text(text.isEmpty ? "♪" : text)
+            .font(.system(size: 20, weight: .semibold))
+            .lineLimit(5)
+            .minimumScaleFactor(0.75)
     }
 }
