@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @StateObject private var auth = SpotifyAuth.shared
     @StateObject private var engine = LyricsSyncEngine()
     @AppStorage(SpotifyConfiguration.storageKey)
@@ -12,7 +13,6 @@ struct ContentView: View {
         GeometryReader { geometry in
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
-                    header
                     switch auth.state {
                     case .signedOut(let message):
                         signedOut(message: message)
@@ -62,22 +62,14 @@ struct ContentView: View {
         .preferredColorScheme(.dark)
     }
 
-    private var header: some View {
-        HStack(alignment: .top, spacing: 16) {
-            Text("Sing")
-                .font(.system(.title3, design: .rounded, weight: .bold))
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 0)
-            if case .authorized = auth.state, case .track(let track) = engine.state {
-                Text(track.clock.isPlaying ? "Playing" : "Paused")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.mint)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(.mint.opacity(0.10), in: Capsule())
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
+    private func playbackStatus(_ track: SpotifyTrack) -> some View {
+        Text(track.clock.isPlaying ? "Playing" : "Paused")
+            .font(.caption.weight(.medium))
+            .foregroundStyle(.mint)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(.mint.opacity(0.10), in: Capsule())
+            .fixedSize()
     }
 
     private func signedOut(message: String) -> some View {
@@ -164,9 +156,15 @@ struct ContentView: View {
                     .lineLimit(2)
                 Text(track.artist)
                     .foregroundStyle(.secondary)
+                if dynamicTypeSize.isAccessibilitySize {
+                    playbackStatus(track)
+                }
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
+            if !dynamicTypeSize.isAccessibilitySize {
+                playbackStatus(track)
+            }
         }
     }
 
